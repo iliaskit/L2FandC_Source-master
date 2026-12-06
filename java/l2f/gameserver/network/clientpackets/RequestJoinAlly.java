@@ -112,6 +112,8 @@ public class RequestJoinAlly extends L2GameClientPacket
 		//leader of alliance request an alliance.
 		target.sendPacket(new SystemMessage2(SystemMsg.S1_LEADER_S2_HAS_REQUESTED_AN_ALLIANCE).addString(activeChar.getAlliance().getAllyName()).addName(activeChar));
 		target.sendPacket(new AskJoinAlliance(activeChar.getObjectId(), activeChar.getName(), activeChar.getAlliance().getAllyName()));
+		if (l2f.gameserver.Config.PHANTOM_AI_ENABLED && target.isPhantom())
+			l2f.gameserver.phantom.PhantomClan.onAllyInvited(target, activeChar);
 		return;
 	}
 }

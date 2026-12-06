@@ -94,6 +94,64 @@ Sub-flags only apply while `PhantomAiEnabled` is true.
 - Gear decisions use what is already in the inventory, plus the old equip-from-shop helper when a phantom has no weapon. Armor "surplus" is compared to the chest grade, not slot by slot. Prices are reference price times greed, not a living market.
 - Private stores only open where the server already allows a store, and not while the phantom is in a party.
 - Shout and trade chat reach nearby map regions, not the full classic shout radius. That is deliberate with thousands of bots.
-- They do not run clan politics, olympiad, or the party-matching room UI. A real player invites them (or asks in chat); they do not sit in the party-matching list.
-- The LLM is for chat replies only. It does not pick skills or move the character.
+- They do not sit in the party-matching room UI. A real player invites them (or asks in chat).
+- The LLM writes chat only. It does not pick skills or move the character. Recruitment, war, and olympiad lines use it when it is enabled, and fall back to canned text.
 - Empty or abusive model output is dropped and replaced with a canned line. Model text is stripped of line breaks and markup before it is shown.
+
+## Life loop (clans, wars, sieges, olympiad, events)
+
+These flags stay **off** even after `PhantomAiEnabled` is turned on. Set only the parts you want. The same shared ticker runs them, and each phantom keeps a daily rhythm: quiet farming at night, clan and gear in the morning, war or olympiad in the evening. A live siege, olympiad match, or event overrides the clock.
+
+```ini
+PhantomAiEnabled = True
+PhantomAiClanEnabled = True
+PhantomAiWarEnabled = True
+PhantomAiSiegeEnabled = True
+PhantomAiOlympiadEnabled = True
+PhantomAiEventsEnabled = True
+PhantomAiProgressEnabled = True
+```
+
+What they do:
+
+- **Clans.** A leader-type phantom at `PhantomAiClanMinLevel` creates a clan with a letter name that matches `ClanNameTemplate`. They recruit other phantoms, pay the village-master adena, SP, item, and reputation costs to level the clan, learn one available clan skill when they can afford the reputation, set officer ranks, and form an alliance at clan level 5. Real players are invited only when `PhantomAiClanInviteRealPlayers` is true, or when they ask in chat. A real player's clan invite is accepted when `PhantomAiClanAcceptRealInvites` is true.
+- **Wars.** A clan leader declares through the real clan-war table. The target must meet `PhantomAiWarMinMembers` (15, matching retail) and clan level 3. Wars are declared on phantom-led clans unless `PhantomAiWarDeclareOnRealClans` is true. If a real clan declares on them, they still answer. While at war they call clanmates and, outside town, attack phantom enemies.
+- **Sieges.** A level-5 clan with no castle registers as an attacker on one castle whose registration is open. When a castle, fortress, or clan-hall siege they are already in is live, members move to the residence and fight. Taking a castle does not script manor crops. If the tax is still 0, they set `PhantomAiCastleTax` (capped at 15).
+- **Olympiad.** A third-class phantom on their main class can be made noble (`PhantomAiOlympiadGrantNoble`) and is inserted into the olympiad noble list with the default points. While the competition period is open they queue for a classed or class-irrelevant match. The existing combat AI fights whoever is in the stadium with them. Hero status is not granted. The olympiad period end still picks heroes.
+- **Events.** While a Fight Club event (TvT and the other auto events in this pack) has registration open, some phantoms sign up through the real event rooms. `PhantomAiEventJoinChance` is the percent. Inside the event they attack opponents and ignore friends.
+- **Progression.** With `PhantomAiProgressEnabled`, a phantom enchants the equipped weapon only while the scroll in their bag would be a guaranteed success, and never past the safe enchant or `PhantomMaxEnchantWeap`. `PhantomAiSubclassEnabled` adds one subclass through the village-master checks, including the subclass quest when the server requires it, then swaps back to the main class. `PhantomAiRaidEnabled` attacks a raid boss that is already nearby and not being fought by a real player. They do not teleport across the world to an epic.
+
+`PhantomAiAttackRealPlayers` defaults to false. Olympiad and registered events still fight the real players those systems match them with. Siege fighting of real opponents also needs this flag, except when that real player's clan is already at war with them.
+
+`PhantomAiClanKickRealPlayers` defaults to false. Phantoms never ban an account or HWID. When the flag is true, a clan leader may dismiss one online member who has karma, is not a GM, and is not in olympiad or an event.
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `PhantomAiClanEnabled` | `False` | Create, recruit, level, skills, alliances. |
+| `PhantomAiClanMinLevel` | `40` | Minimum level to found a clan. |
+| `PhantomAiClanInviteRealPlayers` | `False` | Invite nearby real players who did not ask. |
+| `PhantomAiClanAcceptRealInvites` | `True` | Accept a real player's clan invite. |
+| `PhantomAiClanKickRealPlayers` | `False` | Dismiss a karma member. Never an account ban. |
+| `PhantomAiWarEnabled` | `False` | Declare and fight clan wars. |
+| `PhantomAiWarMinMembers` | `15` | Members required on both clans. |
+| `PhantomAiWarDeclareOnRealClans` | `False` | Allow declaring on a real-led clan. |
+| `PhantomAiSiegeEnabled` | `False` | Castle registration and siege movement. |
+| `PhantomAiCastleTax` | `5` | Tax set once when a phantom castle's tax is 0. `-1` leaves tax alone. Capped at 15. |
+| `PhantomAiOlympiadEnabled` | `False` | Queue for Olympiad. |
+| `PhantomAiOlympiadGrantNoble` | `True` | Used only when olympiad is enabled. Grants noble status instead of playing the quest. |
+| `PhantomAiEventsEnabled` | `False` | Fight Club event registration. |
+| `PhantomAiEventJoinChance` | `25` | Percent chance to sign up when registration is open. |
+| `PhantomAiProgressEnabled` | `False` | Safe enchant, and the subclass/raid flags below. |
+| `PhantomAiSubclassEnabled` | `False` | One subclass, then back to the main class. |
+| `PhantomAiRaidEnabled` | `False` | Nearby raid bosses only. |
+| `PhantomAiAttackRealPlayers` | `False` | PvP outside the match systems above. |
+
+### Still not played
+
+- Noble, subclass, and other quests are not walked step by step. Subclass creation still obeys the server's quest requirement unless the server itself disables that requirement.
+- Enchanting that can crystallize or drop the enchant level is not used.
+- Crafting, manor crops, dominion sieges, and fortress registration are not scripted. A fortress or clan hall is fought only when the clan is already on that siege.
+- Clan crests are not uploaded.
+- Hero aura is not forced.
+- Subclasses are created and then left inactive. Phantoms do not level the subclass on its own.
+- Olympiad and event combat uses the existing skill picker. It does not kite, buff in the countdown, or play a class-specific rotation beyond that picker.

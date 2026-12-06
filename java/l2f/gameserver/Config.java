@@ -1562,6 +1562,25 @@ public class Config
 	public static int PHANTOM_LLM_MAX_CALLS_PER_MINUTE;
 	public static int PHANTOM_LLM_MAX_CALLS_PER_BOT_PER_MINUTE;
 	public static int PHANTOM_LLM_MAX_CHARS;
+	// Phase 2 life loop. Each feature stays off until its own flag is set, even if PhantomAiEnabled is on.
+	public static boolean PHANTOM_AI_CLAN;
+	public static int PHANTOM_AI_CLAN_MIN_LEVEL;
+	public static boolean PHANTOM_AI_CLAN_INVITE_REALS;
+	public static boolean PHANTOM_AI_CLAN_ACCEPT_REALS;
+	public static boolean PHANTOM_AI_CLAN_KICK_REALS;
+	public static boolean PHANTOM_AI_WAR;
+	public static int PHANTOM_AI_WAR_MIN_MEMBERS;
+	public static boolean PHANTOM_AI_WAR_DECLARE_ON_REALS;
+	public static boolean PHANTOM_AI_SIEGE;
+	public static int PHANTOM_AI_CASTLE_TAX;
+	public static boolean PHANTOM_AI_OLYMPIAD;
+	public static boolean PHANTOM_AI_OLYMPIAD_GRANT_NOBLE;
+	public static boolean PHANTOM_AI_EVENTS;
+	public static int PHANTOM_AI_EVENT_JOIN_CHANCE;
+	public static boolean PHANTOM_AI_PROGRESS;
+	public static boolean PHANTOM_AI_SUBCLASS;
+	public static boolean PHANTOM_AI_RAID;
+	public static boolean PHANTOM_AI_ATTACK_REALS;
 	// Away Manager
 	public static boolean ALLOW_AWAY_STATUS;
 	public static boolean AWAY_ONLY_FOR_PREMIUM;
@@ -3753,6 +3772,25 @@ public class Config
 		PHANTOM_LLM_MAX_CALLS_PER_MINUTE = settings.getProperty("PhantomLlmMaxCallsPerMinute", 20);
 		PHANTOM_LLM_MAX_CALLS_PER_BOT_PER_MINUTE = settings.getProperty("PhantomLlmMaxCallsPerBotPerMinute", 2);
 		PHANTOM_LLM_MAX_CHARS = settings.getProperty("PhantomLlmMaxResponseChars", 80);
+
+		PHANTOM_AI_CLAN = settings.getProperty("PhantomAiClanEnabled", false);
+		PHANTOM_AI_CLAN_MIN_LEVEL = settings.getProperty("PhantomAiClanMinLevel", 40);
+		PHANTOM_AI_CLAN_INVITE_REALS = settings.getProperty("PhantomAiClanInviteRealPlayers", false);
+		PHANTOM_AI_CLAN_ACCEPT_REALS = settings.getProperty("PhantomAiClanAcceptRealInvites", true);
+		PHANTOM_AI_CLAN_KICK_REALS = settings.getProperty("PhantomAiClanKickRealPlayers", false);
+		PHANTOM_AI_WAR = settings.getProperty("PhantomAiWarEnabled", false);
+		PHANTOM_AI_WAR_MIN_MEMBERS = settings.getProperty("PhantomAiWarMinMembers", 15);
+		PHANTOM_AI_WAR_DECLARE_ON_REALS = settings.getProperty("PhantomAiWarDeclareOnRealClans", false);
+		PHANTOM_AI_SIEGE = settings.getProperty("PhantomAiSiegeEnabled", false);
+		PHANTOM_AI_CASTLE_TAX = settings.getProperty("PhantomAiCastleTax", 5);
+		PHANTOM_AI_OLYMPIAD = settings.getProperty("PhantomAiOlympiadEnabled", false);
+		PHANTOM_AI_OLYMPIAD_GRANT_NOBLE = settings.getProperty("PhantomAiOlympiadGrantNoble", true);
+		PHANTOM_AI_EVENTS = settings.getProperty("PhantomAiEventsEnabled", false);
+		PHANTOM_AI_EVENT_JOIN_CHANCE = settings.getProperty("PhantomAiEventJoinChance", 25);
+		PHANTOM_AI_PROGRESS = settings.getProperty("PhantomAiProgressEnabled", false);
+		PHANTOM_AI_SUBCLASS = settings.getProperty("PhantomAiSubclassEnabled", false);
+		PHANTOM_AI_RAID = settings.getProperty("PhantomAiRaidEnabled", false);
+		PHANTOM_AI_ATTACK_REALS = settings.getProperty("PhantomAiAttackRealPlayers", false);
 	}
 
 	// Captcha system

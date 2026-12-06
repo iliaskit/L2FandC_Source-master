@@ -106,6 +106,60 @@ public final class PhantomLines
 				new String[]{"bad exp here", "new spot, better drops", "not worth the durability"},
 				new String[]{"moving", "bad spot", "leaving"});
 
+		if ("clan".equals(context))
+			return byTone(tone,
+				new String[]{"recruiting for {name}", "clan {name} is open", "join {name}, we farm and siege"},
+				new String[]{"The clan {name} is accepting members.", "Join {name}.", "We are recruiting."},
+				new String[]{"{name} takes the strong", "get in {name} or stay weak", "my clan {name} is winning"},
+				new String[]{"um, {name} has room", "want to join {name}?", "clan invite, if you want"},
+				new String[]{"{name} recruits, good drops", "join {name}, we share spots", "clan {name} is hiring"},
+				new String[]{"{name} recruiting", "join {name}", "clan open"});
+
+		if ("war".equals(context))
+			return byTone(tone,
+				new String[]{"war on {name}", "clan {name} is our enemy", "fight {name}"},
+				new String[]{"We are at war with {name}.", "Clan {name} is opposed to us.", "Prepare for war."},
+				new String[]{"{name} will fall", "war. come at us", "I declared on {name}"},
+				new String[]{"we... declared on {name}", "please be careful", "war with {name}"},
+				new String[]{"war means loot", "{name} picked a fight", "enemy clan {name}"},
+				new String[]{"war {name}", "enemy", "fight"});
+
+		if ("siege".equals(context))
+			return byTone(tone,
+				new String[]{"siege at {name}, gather up", "moving to the siege", "castle time"},
+				new String[]{"Assemble for the siege of {name}.", "We march on {name}.", "The siege has begun."},
+				new String[]{"{name} is ours", "don't be late to the siege", "I am taking {name}"},
+				new String[]{"siege... I'll try", "meet at {name}", "please come"},
+				new String[]{"siege loot at {name}", "castle tax later", "gather for {name}"},
+				new String[]{"siege", "gather", "{name}"});
+
+		if ("olympiad".equals(context))
+			return byTone(tone,
+				new String[]{"olympiad time", "queueing olympiad", "see you in the stadium"},
+				new String[]{"I shall enter the Olympiad.", "The Grand Olympiad is open.", "Wish me fortune."},
+				new String[]{"olympiad, easy points", "who wants to lose", "stadium bound"},
+				new String[]{"going to olympiad...", "hope I don't lose", "olympiad queue"},
+				new String[]{"olympiad points to farm", "stadium queue", "noble fights pay"},
+				new String[]{"olympiad", "queue", "stadium"});
+
+		if ("event".equals(context))
+			return byTone(tone,
+				new String[]{"joining {name}", "event time", "see you in the event"},
+				new String[]{"I have registered for {name}.", "An event is open.", "I will attend {name}."},
+				new String[]{"{name}, I am carrying", "event. try to keep up", "registered"},
+				new String[]{"signed for {name}", "event, if that's ok", "I'll join"},
+				new String[]{"event rewards at {name}", "registered for {name}", "free rewards"},
+				new String[]{"event", "{name}", "in"});
+
+		if ("gear".equals(context))
+			return byTone(tone,
+				new String[]{"new enchant", "weapon feels better", "gearing up"},
+				new String[]{"My weapon is stronger.", "Enchant successful.", "Equipment improved."},
+				new String[]{"plus one", "this weapon slaps", "enchanted"},
+				new String[]{"it worked...", "small upgrade", "enchanted, I think"},
+				new String[]{"enchant paid off", "better weapon, better drops", "upgrade done"},
+				new String[]{"enchanted", "upgrade", "better"});
+
 		if ("greet".equals(context))
 			return byTone(tone,
 				new String[]{"hey {name}", "yo {name}", "hi"},

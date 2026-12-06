@@ -159,6 +159,13 @@ public final class PhantomSocial
 		public long lastFlee;
 		public long lastSpot;
 		public long lastGear;
+		public long lastClan;
+		public long lastWar;
+		public long lastSiege;
+		public long lastOly;
+		public long lastEvent;
+		public long lastProgress;
+		public String goal = "farm";
 		public long storeUntil;
 		public int noTargetStreak;
 
@@ -185,14 +192,28 @@ public final class PhantomSocial
 					return;
 				}
 
+				PhantomLife.Goal goalNow = PhantomLife.choose(player, this);
+				if (PhantomLife.inCompetitive(player))
+				{
+					if (player.getAI() instanceof PhantomPlayerAI)
+						PhantomLife.focus(player, (PhantomPlayerAI) player.getAI());
+					return;
+				}
+
+				PhantomProgress.consider(player, this);
+				PhantomClan.consider(player, this);
+				PhantomWar.consider(player, this);
+				PhantomSiege.consider(player, this);
+				PhantomOlympiad.consider(player, this);
+				PhantomEvents.consider(player, this);
 				PhantomGear.consider(player, this);
 				PhantomParty.consider(player, this);
 				PhantomTrade.consider(player, this);
 				PhantomHunt.consider(player, this);
 				if (!player.isInCombat() && !player.isInStoreMode())
 				{
-					String context = "hunt";
-					if (!player.isInParty() && profile.likesToLead())
+					String context = PhantomLife.chatContext(goalNow);
+					if ("hunt".equals(context) && !player.isInParty() && profile.likesToLead())
 						context = "lfg";
 					PhantomChat.ambient(player, this, context);
 				}
