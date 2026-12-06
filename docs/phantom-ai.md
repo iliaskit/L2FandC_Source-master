@@ -98,6 +98,19 @@ Sub-flags only apply while `PhantomAiEnabled` is true.
 - The LLM writes chat only. It does not pick skills or move the character. Recruitment, war, and olympiad lines use it when it is enabled, and fall back to canned text.
 - Empty or abusive model output is dropped and replaced with a canned line. Model text is stripped of line breaks and markup before it is shown.
 
+## Phase 3
+
+Class roles, the High Five zone route, market-based store prices, and optional quest starts are described in `docs/highfive-and-this-server.md`. Gemini setup is in `docs/gemini-setup.md`. Player auto mode is `.auto` and the community bypass `_bbsauto`, configured in `config/automode/AutoMode.ini`. `RetailPreset` in `rates.ini` applies 1x rates in memory and does not rewrite the owner's numbers.
+
+New phantom flags, all requiring `PhantomAiEnabled`:
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `PhantomLlmProvider` | `gemini` | `gemini` or `openai`. |
+| `PhantomAiClassRole` | `True` | Tank, healer, buffer, and assist behaviour. |
+| `PhantomAiRetailRoute` | `True` | Level-band hunting zones. |
+| `PhantomAiQuests` | `False` | Start Fate's Whisper, Mimir's Elixir, and Precious Soul 1 only. |
+
 ## Life loop (clans, wars, sieges, olympiad, events)
 
 These flags stay **off** even after `PhantomAiEnabled` is turned on. Set only the parts you want. The same shared ticker runs them, and each phantom keeps a daily rhythm: quiet farming at night, clan and gear in the morning, war or olympiad in the evening. A live siege, olympiad match, or event overrides the clock.

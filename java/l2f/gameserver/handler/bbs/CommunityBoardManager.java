@@ -26,6 +26,7 @@ public class CommunityBoardManager
 	public CommunityBoardManager()
 	{
 		registerHandler(new DailyQuestHandler());
+		registerHandler(new AutoModeBoard());
 	}
 
 	public void registerHandler(ICommunityBoardHandler commHandler)

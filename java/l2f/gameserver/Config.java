@@ -1581,6 +1581,17 @@ public class Config
 	public static boolean PHANTOM_AI_SUBCLASS;
 	public static boolean PHANTOM_AI_RAID;
 	public static boolean PHANTOM_AI_ATTACK_REALS;
+	public static boolean PHANTOM_AI_CLASS_ROLE;
+	public static boolean PHANTOM_AI_RETAIL_ROUTE;
+	public static boolean PHANTOM_AI_QUESTS;
+	public static String PHANTOM_LLM_PROVIDER;
+	public static boolean RETAIL_PRESET;
+	public static boolean AUTO_MODE_ENABLED;
+	public static boolean AUTO_MODE_PREMIUM_ONLY;
+	public static int AUTO_MODE_MAX_HOURS;
+	public static boolean AUTO_MODE_ALLOW_TELEPORT;
+	public static String AUTO_MODE_ZONES;
+	public static boolean AUTO_MODE_SCHEME_BUFFER;
 	// Away Manager
 	public static boolean ALLOW_AWAY_STATUS;
 	public static boolean AWAY_ONLY_FOR_PREMIUM;
@@ -2046,6 +2057,7 @@ public class Config
 		RATE_MOB_SPAWN = ratesSettings.getProperty("RateMobSpawn", 1);
 		RATE_MOB_SPAWN_MIN_LEVEL = ratesSettings.getProperty("RateMobMinLevel", 1);
 		RATE_MOB_SPAWN_MAX_LEVEL = ratesSettings.getProperty("RateMobMaxLevel", 100);
+		RETAIL_PRESET = ratesSettings.getProperty("RetailPreset", false);
 		CHAMPION_DROP_ONLY_ADENA = ratesSettings.getProperty("ChampionDropOnlyAdena", false);
 		NO_RATE_KEY_MATERIAL = ratesSettings.getProperty("NoRateKeyMaterial", true);
 		NO_RATE_RECIPES = ratesSettings.getProperty("NoRateRecipes", true);
@@ -3791,6 +3803,10 @@ public class Config
 		PHANTOM_AI_SUBCLASS = settings.getProperty("PhantomAiSubclassEnabled", false);
 		PHANTOM_AI_RAID = settings.getProperty("PhantomAiRaidEnabled", false);
 		PHANTOM_AI_ATTACK_REALS = settings.getProperty("PhantomAiAttackRealPlayers", false);
+		PHANTOM_AI_CLASS_ROLE = settings.getProperty("PhantomAiClassRole", true);
+		PHANTOM_AI_RETAIL_ROUTE = settings.getProperty("PhantomAiRetailRoute", true);
+		PHANTOM_AI_QUESTS = settings.getProperty("PhantomAiQuests", false);
+		PHANTOM_LLM_PROVIDER = settings.getProperty("PhantomLlmProvider", "gemini");
 	}
 
 	// Captcha system
@@ -3953,12 +3969,59 @@ public class Config
 		loadDonateRewardSettings();
 		loadAchievementsConfig();
 		loadPhantomsConfig();
+		loadAutoModeConfig();
+		if (RETAIL_PRESET)
+			applyRetailPreset();
 		loadCaptchaConfig();
 		loadAugmentCBConfig();
 		loadAcademyCBConfig();
 		loadUndergroundColiseumSettings();
 		loadDailyQuestsSettings();
 		loadSevenDaysRewardSettings();
+	}
+
+	public static void loadAutoModeConfig()
+	{
+		ExProperties settings = load("config/automode/AutoMode.ini");
+		AUTO_MODE_ENABLED = settings.getProperty("AutoModeEnabled", false);
+		AUTO_MODE_PREMIUM_ONLY = settings.getProperty("AutoModePremiumOnly", false);
+		AUTO_MODE_MAX_HOURS = settings.getProperty("AutoModeMaxHoursPerDay", 4);
+		AUTO_MODE_ALLOW_TELEPORT = settings.getProperty("AutoModeAllowTeleport", true);
+		AUTO_MODE_ZONES = settings.getProperty("AutoModeZones", "*");
+		AUTO_MODE_SCHEME_BUFFER = settings.getProperty("AutoModeUseSchemeBuffer", true);
+	}
+
+	/**
+	 * High Five 1x rates applied in memory. The ini files keep the owner's numbers.
+	 */
+	public static void applyRetailPreset()
+	{
+		RATE_XP = 1.;
+		RATE_SP = 1.;
+		RATE_DROP_ADENA = 1.;
+		RATE_DROP_ITEMS = 1.;
+		RATE_QUESTS_REWARD = 1.;
+		RATE_QUESTS_DROP = 1.;
+		RATE_DROP_CHAMPION = 1.;
+		RATE_CLAN_REP_SCORE = 1.;
+		RATE_CHAMPION_DROP_ADENA = 1.;
+		RATE_DROP_SPOIL_CHAMPION = 1.;
+		RATE_CHANCE_GROUP_DROP_ITEMS = 1.;
+		RATE_CHANCE_DROP_ITEMS = 1.;
+		RATE_CHANCE_DROP_HERBS = 1.;
+		RATE_CHANCE_SPOIL = 1.;
+		RATE_CHANCE_SPOIL_WEAPON_ARMOR_ACCESSORY = 1.;
+		RATE_CHANCE_DROP_WEAPON_ARMOR_ACCESSORY = 1.;
+		RATE_CHANCE_DROP_EPOLET = 1.;
+		RATE_DROP_COMMON_ITEMS = 1.;
+		RATE_DROP_RAIDBOSS = 1.;
+		RATE_DROP_SPOIL = 1.;
+		RATE_DROP_SIEGE_GUARD = 1.;
+		RATE_MANOR = 1.;
+		RATE_FISH_DROP_COUNT = 1.;
+		RATE_HELLBOUND_CONFIDENCE = 1.;
+		RATE_MOB_SPAWN = 1;
+		ALT_GAME_LEVEL_TO_GET_SUBCLASS = 75;
 	}
 
 	private Config()

@@ -39,7 +39,9 @@ public final class PhantomProgress
 			PhantomChat.say(player, ChatType.ALL, PhantomLines.line(mind.profile.getTone(), "gear", null));
 		else if (Config.PHANTOM_AI_SUBCLASS && trySubclass(player))
 			PhantomChat.say(player, ChatType.CLAN, PhantomLines.line(mind.profile.getTone(), "gear", null));
-		else if (Config.PHANTOM_AI_RAID)
+		else if (Config.PHANTOM_AI_QUESTS)
+			player.sendMessage(PhantomQuestGuide.advance(player));
+		if (Config.PHANTOM_AI_RAID)
 			tryNearbyRaid(player);
 	}
 

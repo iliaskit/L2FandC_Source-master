@@ -9,6 +9,7 @@ import l2f.gameserver.handler.voicecommands.impl.ACP;
 import l2f.gameserver.handler.voicecommands.impl.AchievementsVoice;
 import l2f.gameserver.handler.voicecommands.impl.AntiGrief;
 import l2f.gameserver.handler.voicecommands.impl.Atod;
+import l2f.gameserver.handler.voicecommands.impl.AutoModeVoice;
 import l2f.gameserver.handler.voicecommands.impl.Away;
 import l2f.gameserver.handler.voicecommands.impl.BuffStoreVoice;
 import l2f.gameserver.handler.voicecommands.impl.CWHPrivileges;
@@ -99,6 +100,7 @@ public class VoicedCommandHandler extends AbstractHolder
 		registerVoicedCommandHandler(new FacebookVoice());
 		registerVoicedCommandHandler(new DressMe());
 		registerVoicedCommandHandler(new TournamentVoice());
+		registerVoicedCommandHandler(new AutoModeVoice());
 	}
 
 	public void registerVoicedCommandHandler(IVoicedCommandHandler handler)
