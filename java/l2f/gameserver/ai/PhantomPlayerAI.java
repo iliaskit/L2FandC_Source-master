@@ -63,6 +63,8 @@ import l2f.gameserver.tables.SkillTable;
 import l2f.gameserver.taskmanager.AiTaskManager;
 import l2f.gameserver.templates.item.WeaponTemplate;
 import l2f.gameserver.templates.item.WeaponTemplate.WeaponType;
+import l2f.gameserver.phantom.PhantomHunt;
+import l2f.gameserver.phantom.PhantomSocial;
 import l2f.gameserver.utils.ItemFunctions;
 import l2f.gameserver.utils.Location;
 import l2f.gameserver.utils.Util;
@@ -305,6 +307,7 @@ public class PhantomPlayerAI extends PlayerAI implements OnAiEventListener, OnMa
 
 			getActor().addStatFunc(new FuncAdd(Stats.ABSORB_DAMAGE_PERCENT, 0x40, this, 40)); // Let give them some vamp..
 
+			PhantomSocial.register(getActor());
 			waitTime(4000); // Wait t least 4secs until active, to not look suspicious.
 		}
 	}
@@ -335,6 +338,7 @@ public class PhantomPlayerAI extends PlayerAI implements OnAiEventListener, OnMa
 			getActor().removeStatFunc(new FuncAdd(Stats.MAX_NO_PENALTY_LOAD, 0x40, this, Integer.MAX_VALUE)); // Remove the added weight bonus
 			stopRoamingTask();
 			stopFarmTask();
+			PhantomSocial.unregister(getActor().getObjectId());
 		}
 	}
 
@@ -439,6 +443,8 @@ public class PhantomPlayerAI extends PlayerAI implements OnAiEventListener, OnMa
 				return true;
 
 			final Player actor = getActor();
+			if (PhantomSocial.onCombatTick(actor, this))
+				return true;
 			Skill skillCast = null;
 			//int hpDiff = (int) (actor.getMaxHp() - actor.getCurrentHp());
 			int mpDiff = (int) (actor.getMaxMp() - actor.getCurrentMp());
@@ -814,7 +820,8 @@ public class PhantomPlayerAI extends PlayerAI implements OnAiEventListener, OnMa
 
 			lowPriorityTargets.sort(targetComparator);
 
-			return lowPriorityTargets.isEmpty() ? null : lowPriorityTargets.getFirst();
+			Creature picked = lowPriorityTargets.isEmpty() ? null : lowPriorityTargets.getFirst();
+			return PhantomHunt.prefer(getActor(), lowPriorityTargets, picked);
 		}
 		catch (Exception e)
 		{

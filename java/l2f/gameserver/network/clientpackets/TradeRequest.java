@@ -2,6 +2,7 @@ package l2f.gameserver.network.clientpackets;
 
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import l2f.gameserver.Config;
 import l2f.gameserver.model.Creature;
 import l2f.gameserver.model.GameObject;
 import l2f.gameserver.model.Player;
@@ -151,12 +152,16 @@ public class TradeRequest extends L2GameClientPacket
 			reciever.sendPacket(new SystemMessage2(SystemMsg.YOU_BEGIN_TRADING_WITH_C1).addString(activeChar.getName()), new TradeStart(reciever, activeChar));
 			activeChar.setTradeList(new CopyOnWriteArrayList<TradeItem>());
 			activeChar.sendPacket(new SystemMessage2(SystemMsg.YOU_BEGIN_TRADING_WITH_C1).addString(reciever.getName()), new TradeStart(activeChar, reciever));
+			if (Config.PHANTOM_AI_ENABLED && reciever.isPhantom())
+				l2f.gameserver.phantom.PhantomTrade.onTradeOpened(reciever, activeChar);
 		}
 		else
 		{
 			new Request(L2RequestType.TRADE_REQUEST, activeChar, reciever).setTimeout(10000L);
 			reciever.sendPacket(new SendTradeRequest(activeChar.getObjectId()));
 			activeChar.sendPacket(new SystemMessage2(SystemMsg.YOU_HAVE_REQUESTED_A_TRADE_WITH_C1).addString(reciever.getName()));
+			if (Config.PHANTOM_AI_ENABLED && reciever.isPhantom())
+				l2f.gameserver.phantom.PhantomTrade.onTradeRequested(reciever, activeChar);
 		}
 	}
 }

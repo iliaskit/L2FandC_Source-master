@@ -407,7 +407,11 @@ public class Say2C extends L2GameClientPacket
 					if (!receiver.getMessageRefusal())
 					{
 						if (activeChar.antiFlood.canTell(receiver.getObjectId(), _text))
+						{
 							receiver.sendPacket(cs);
+							if (receiver.isPhantom())
+								l2f.gameserver.phantom.PhantomChat.onPlayerMessage(activeChar, _type, _text, receiver);
+						}
 
 						checkAutoRecall(activeChar, receiver);
 						checkMessageCatcher(activeChar, receiver, _text);
@@ -450,6 +454,7 @@ public class Say2C extends L2GameClientPacket
 					shout(activeChar, cs);
 
 				activeChar.sendPacket(cs);
+				l2f.gameserver.phantom.PhantomChat.onPlayerMessage(activeChar, _type, _text, null);
 				break;
 			case TRADE:
 				if (activeChar.isCursedWeaponEquipped())
@@ -475,6 +480,7 @@ public class Say2C extends L2GameClientPacket
 					shout(activeChar, cs);
 
 				activeChar.sendPacket(cs);
+				l2f.gameserver.phantom.PhantomChat.onPlayerMessage(activeChar, _type, _text, null);
 				break;
 			case ALL:
 				if (activeChar.isCursedWeaponEquipped())
@@ -518,6 +524,7 @@ public class Say2C extends L2GameClientPacket
 				}
 
 				activeChar.sendPacket(cs);
+				l2f.gameserver.phantom.PhantomChat.onPlayerMessage(activeChar, _type, _text, null);
 				break;
 			case CLAN:
 				if (activeChar.getClan() != null)
@@ -529,7 +536,10 @@ public class Say2C extends L2GameClientPacket
 				break;
 			case PARTY:
 				if (activeChar.isInParty())
+				{
 					activeChar.getParty().sendPacket(cs);
+					l2f.gameserver.phantom.PhantomChat.onPlayerMessage(activeChar, _type, _text, null);
+				}
 				break;
 			case PARTY_ROOM:
 				MatchingRoom r = activeChar.getMatchingRoom();

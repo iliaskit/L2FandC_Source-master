@@ -1537,6 +1537,31 @@ public class Config
 	public static boolean DISABLE_PHANTOM_RESPAWN;
 	public static boolean DEBUG_PHANTOMS;
 	public static int[] PHANTOM_CLANS;
+	// Optional social AI layered on top of the existing phantom combat AI. Off keeps the old behaviour.
+	public static boolean PHANTOM_AI_ENABLED;
+	public static int PHANTOM_AI_THINK_INTERVAL;
+	public static int PHANTOM_AI_THINKS_PER_SECOND;
+	public static boolean PHANTOM_AI_PARTY;
+	public static int PHANTOM_AI_PARTY_MAX_SIZE;
+	public static int PHANTOM_AI_PARTY_LEVEL_GAP;
+	public static boolean PHANTOM_AI_ACCEPT_REAL_INVITES;
+	public static boolean PHANTOM_AI_CHAT;
+	public static int PHANTOM_AI_CHAT_MIN_INTERVAL;
+	public static int PHANTOM_AI_CHAT_RADIUS;
+	public static boolean PHANTOM_AI_TRADE;
+	public static boolean PHANTOM_AI_PRIVATE_STORE;
+	public static int PHANTOM_AI_STORE_MINUTES;
+	public static boolean PHANTOM_AI_SMART_HUNT;
+	public static int PHANTOM_AI_FLEE_HP;
+	public static boolean PHANTOM_LLM_ENABLED;
+	public static String PHANTOM_LLM_ENDPOINT;
+	public static String PHANTOM_LLM_MODEL;
+	public static String PHANTOM_LLM_API_KEY;
+	public static String PHANTOM_LLM_API_KEY_ENV;
+	public static int PHANTOM_LLM_TIMEOUT_MS;
+	public static int PHANTOM_LLM_MAX_CALLS_PER_MINUTE;
+	public static int PHANTOM_LLM_MAX_CALLS_PER_BOT_PER_MINUTE;
+	public static int PHANTOM_LLM_MAX_CHARS;
 	// Away Manager
 	public static boolean ALLOW_AWAY_STATUS;
 	public static boolean AWAY_ONLY_FOR_PREMIUM;
@@ -3703,6 +3728,31 @@ public class Config
 		DISABLE_PHANTOM_RESPAWN = settings.getProperty("DisablePhantomRespawn", false);
 		DEBUG_PHANTOMS = settings.getProperty("DebugPhantoms", false);
 		PHANTOM_CLANS = settings.getProperty("PhantomClans", new int[]{});
+
+		PHANTOM_AI_ENABLED = settings.getProperty("PhantomAiEnabled", false);
+		PHANTOM_AI_THINK_INTERVAL = settings.getProperty("PhantomAiThinkInterval", 12);
+		PHANTOM_AI_THINKS_PER_SECOND = settings.getProperty("PhantomAiThinksPerSecond", 40);
+		PHANTOM_AI_PARTY = settings.getProperty("PhantomAiPartyEnabled", true);
+		PHANTOM_AI_PARTY_MAX_SIZE = settings.getProperty("PhantomAiPartyMaxSize", 7);
+		PHANTOM_AI_PARTY_LEVEL_GAP = settings.getProperty("PhantomAiPartyMaxLevelGap", 8);
+		PHANTOM_AI_ACCEPT_REAL_INVITES = settings.getProperty("PhantomAiAcceptRealInvites", true);
+		PHANTOM_AI_CHAT = settings.getProperty("PhantomAiChatEnabled", true);
+		PHANTOM_AI_CHAT_MIN_INTERVAL = settings.getProperty("PhantomAiChatMinInterval", 20);
+		PHANTOM_AI_CHAT_RADIUS = settings.getProperty("PhantomAiChatRadius", 1500);
+		PHANTOM_AI_TRADE = settings.getProperty("PhantomAiTradeEnabled", true);
+		PHANTOM_AI_PRIVATE_STORE = settings.getProperty("PhantomAiPrivateStoreEnabled", true);
+		PHANTOM_AI_STORE_MINUTES = settings.getProperty("PhantomAiStoreDuration", 8);
+		PHANTOM_AI_SMART_HUNT = settings.getProperty("PhantomAiSmartHuntEnabled", true);
+		PHANTOM_AI_FLEE_HP = settings.getProperty("PhantomAiFleeHpPercent", 25);
+		PHANTOM_LLM_ENABLED = settings.getProperty("PhantomLlmEnabled", false);
+		PHANTOM_LLM_ENDPOINT = settings.getProperty("PhantomLlmEndpoint", "https://api.openai.com/v1");
+		PHANTOM_LLM_MODEL = settings.getProperty("PhantomLlmModel", "gpt-4o-mini");
+		PHANTOM_LLM_API_KEY = settings.getProperty("PhantomLlmApiKey", "");
+		PHANTOM_LLM_API_KEY_ENV = settings.getProperty("PhantomLlmApiKeyEnv", "PHANTOM_LLM_API_KEY");
+		PHANTOM_LLM_TIMEOUT_MS = settings.getProperty("PhantomLlmTimeoutMs", 2500);
+		PHANTOM_LLM_MAX_CALLS_PER_MINUTE = settings.getProperty("PhantomLlmMaxCallsPerMinute", 20);
+		PHANTOM_LLM_MAX_CALLS_PER_BOT_PER_MINUTE = settings.getProperty("PhantomLlmMaxCallsPerBotPerMinute", 2);
+		PHANTOM_LLM_MAX_CHARS = settings.getProperty("PhantomLlmMaxResponseChars", 80);
 	}
 
 	// Captcha system
