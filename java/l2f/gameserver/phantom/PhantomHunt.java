@@ -62,6 +62,13 @@ public final class PhantomHunt
 		if (mind == null || actor.isInStoreMode() || actor.isAlikeDead())
 			return false;
 
+		if (PhantomLife.inCompetitive(actor))
+		{
+			PhantomLife.focus(actor, ai);
+			return false;
+		}
+		PhantomWar.onAttacked(actor, mind);
+
 		if (Config.PHANTOM_AI_FLEE_HP > 0 && actor.isInCombat())
 		{
 			double hp = actor.getCurrentHpPercents();
@@ -86,6 +93,7 @@ public final class PhantomHunt
 				{
 					ai.runAway(actor.getTarget().getLoc(), 2500);
 					PhantomChat.ambient(actor, mind, "low_hp");
+					PhantomLife.callAllies(actor, mind, "war");
 					return true;
 				}
 			}
@@ -98,7 +106,7 @@ public final class PhantomHunt
 		if (!Config.PHANTOM_AI_SMART_HUNT || player == null || mind == null)
 			return;
 		PhantomPlayerAI ai = aiOf(player);
-		if (ai == null || player.isInStoreMode() || player.isInOlympiadMode() || player.isAlikeDead())
+		if (ai == null || player.isInStoreMode() || player.isInOlympiadMode() || player.isInFightClub() || player.isAlikeDead() || PhantomSiege.isFighting(player))
 			return;
 
 		regroup(player, ai, mind);

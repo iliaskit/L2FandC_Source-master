@@ -120,13 +120,18 @@ public final class PhantomChat
 			boolean partyTalk = containsAny(lower, "party", "invite", " lfg", "pt ", " pt", "group");
 			boolean tradeTalk = containsAny(lower, "trade", "sell", "wts", "wtb", "adena", "buy ", "shop");
 			boolean buffTalk = containsAny(lower, "buff", "rebuff");
+			boolean clanTalk = containsAny(lower, "clan", "pledge", "recruit", "alliance");
+			boolean warTalk = containsAny(lower, "war", "siege", "castle");
+			boolean olyTalk = containsAny(lower, "olympiad", "oly", "hero", "noble");
 
-			if (partyTalk && Config.PHANTOM_AI_PARTY)
+			if (clanTalk && Config.PHANTOM_AI_CLAN)
+				PhantomClan.onChatInterest(phantom, speaker, mind);
+			else if (partyTalk && Config.PHANTOM_AI_PARTY)
 				PhantomParty.onChatInterest(phantom, speaker, mind);
 			else if (tradeTalk && Config.PHANTOM_AI_TRADE)
 				PhantomTrade.onChatInterest(phantom, speaker, mind);
 
-			String context = partyTalk ? "lfg" : tradeTalk ? "trade_open" : buffTalk ? "buff" : "reply";
+			String context = clanTalk ? "clan" : warTalk ? "war" : olyTalk ? "olympiad" : partyTalk ? "lfg" : tradeTalk ? "trade_open" : buffTalk ? "buff" : "reply";
 			String fallback = PhantomLines.line(mind.profile.getTone(), context, speaker.getName());
 			ChatType replyChannel = type == ChatType.PARTY ? ChatType.PARTY : type == ChatType.TELL ? ChatType.TELL : ChatType.ALL;
 
@@ -219,6 +224,10 @@ public final class PhantomChat
 					return;
 				tellTarget.sendPacket(packet);
 				speaker.sendPacket(new Say2(speaker.getObjectId(), ChatType.TELL, "->" + tellTarget.getName(), text));
+				break;
+			case CLAN:
+				if (speaker.getClan() != null)
+					speaker.getClan().broadcastToOnlineMembers(packet);
 				break;
 			case PARTY:
 				if (speaker.isInParty())

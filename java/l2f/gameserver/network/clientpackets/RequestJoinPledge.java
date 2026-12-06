@@ -126,5 +126,8 @@ public class RequestJoinPledge extends L2GameClientPacket
 		Request request = new Request(L2RequestType.CLAN, activeChar, member).setTimeout(10000L);
 		request.set("pledgeType", _pledgeType);
 		member.sendPacket(new AskJoinPledge(activeChar.getObjectId(), activeChar.getClan().getName()));
+
+		if (l2f.gameserver.Config.PHANTOM_AI_ENABLED && member.isPhantom())
+			l2f.gameserver.phantom.PhantomClan.onInvited(member, activeChar);
 	}
 }
