@@ -187,5 +187,8 @@ public class RequestJoinParty extends L2GameClientPacket
 
 		target.sendPacket(new AskJoinParty(activeChar.getName(), _itemDistribution));
 		activeChar.sendPacket(new SystemMessage2(SystemMsg.C1_HAS_BEEN_INVITED_TO_THE_PARTY).addName(target));
+
+		if (Config.PHANTOM_AI_ENABLED && target.isPhantom())
+			l2f.gameserver.phantom.PhantomParty.onInvited(target, activeChar);
 	}
 }
