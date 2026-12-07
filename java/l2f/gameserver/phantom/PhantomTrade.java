@@ -458,7 +458,20 @@ public final class PhantomTrade
 			if (request.isConfirmed(partner) && !fair && tries <= 2)
 			{
 				cancel(phantom, partner);
-				PhantomChat.tell(phantom, partner, PhantomLines.line(mind.profile.getTone(), "trade_no", partner.getName()));
+				final String fallback = PhantomLines.line(mind.profile.getTone(), "trade_no", partner.getName());
+				if (PhantomLlmClient.isActive() && mind.llm.tryAcquire(System.currentTimeMillis()))
+				{
+					PhantomLlmClient.requestReply(phantom, mind.profile, l2f.gameserver.network.serverpackets.components.ChatType.TELL, "Their trade offer is too low. Haggle in one short line.", fallback, new PhantomLlmClient.ReplyConsumer()
+					{
+						@Override
+						public void accept(String line)
+						{
+							PhantomChat.tell(phantom, partner, line);
+						}
+					});
+				}
+				else
+					PhantomChat.tell(phantom, partner, fallback);
 				return;
 			}
 
@@ -581,7 +594,10 @@ public final class PhantomTrade
 		int markup = 70 + (mind == null ? 20 : mind.profile.getGreed() / 2);
 		if (base > Long.MAX_VALUE / markup)
 			return Long.MAX_VALUE / 8L;
-		return Math.max(1L, base * markup / 100L);
+		long quote = Math.max(1L, base * markup / 100L);
+		quote = PhantomMarket.quote(item, quote);
+		PhantomMarket.remember(item.getItemId(), quote);
+		return quote;
 	}
 
 	private static void cancel(Player actor, Player partner)

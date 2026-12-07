@@ -1,6 +1,8 @@
 package l2f.gameserver.phantom;
 
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -68,7 +70,7 @@ public final class PhantomLlmClient
 	public static void requestReply(Player speaker, PhantomProfile profile, ChatType channel, String incoming, String fallback, ReplyConsumer onLine)
 	{
 		String safeFallback = PhantomSupport.sanitize(fallback, Config.PHANTOM_LLM_MAX_CHARS);
-		if (!isActive() || speaker == null || incoming == null || incoming.isEmpty())
+		if (!isActive() || incoming == null || incoming.isEmpty() || (speaker == null && !incoming.startsWith("Plan")))
 		{
 			deliver(onLine, safeFallback);
 			return;
@@ -141,22 +143,25 @@ public final class PhantomLlmClient
 			return "";
 		}
 
-		String endpoint = Config.PHANTOM_LLM_ENDPOINT == null ? "" : Config.PHANTOM_LLM_ENDPOINT.trim();
+		String endpoint = endpoint();
 		if (endpoint.endsWith("/"))
 			endpoint = endpoint.substring(0, endpoint.length() - 1);
 		if (!endpoint.endsWith("/chat/completions"))
 			endpoint = endpoint + "/chat/completions";
 
 		JSONObject body = new JSONObject();
-		body.put("model", Config.PHANTOM_LLM_MODEL);
+		body.put("model", model());
 		body.put("max_tokens", 40);
 		body.put("temperature", 0.8);
 		JSONArray messages = new JSONArray();
 		JSONObject system = new JSONObject();
 		system.put("role", "system");
-		system.put("content", "You are a Lineage 2 player named " + speaker.getName()
-			+ ", class " + speaker.getClassId().getName()
-			+ ", level " + speaker.getLevel()
+		String name = speaker == null ? "leader" : speaker.getName();
+		String className = speaker == null ? "party leader" : speaker.getClassId().getName();
+		int level = speaker == null ? 1 : speaker.getLevel();
+		system.put("content", "You are a Lineage 2 player named " + name
+			+ ", class " + className
+			+ ", level " + level
 			+ ". Tone: " + profile.getTone().name().toLowerCase()
 			+ ". Reply with one short in-game chat line under " + Config.PHANTOM_LLM_MAX_CHARS
 			+ " characters. No quotes, no emoji, no mention of being a bot or an AI.");
@@ -211,14 +216,122 @@ public final class PhantomLlmClient
 		return builder.toString();
 	}
 
+	public static void requestPlan(final PhantomSocial.Mind mind, String situation)
+	{
+		if (!isActive() || mind == null)
+			return;
+		String fallback = "";
+		requestReply(null, mind.profile, ChatType.ALL, "Plan one word only, nothing else: farm, clan, war, siege, olympiad, trade, gear. Situation: " + situation, fallback, new ReplyConsumer()
+		{
+			@Override
+			public void accept(String line)
+			{
+				String word = line == null ? "" : line.trim().toLowerCase();
+				if (word.startsWith("farm") || word.startsWith("clan") || word.startsWith("war") || word.startsWith("siege") || word.startsWith("olympiad") || word.startsWith("trade") || word.startsWith("gear"))
+				{
+					int space = word.indexOf(' ');
+					mind.llmPlan = space < 0 ? word : word.substring(0, space);
+				}
+			}
+		});
+	}
+
+	static String endpoint()
+	{
+		String configured = Config.PHANTOM_LLM_ENDPOINT == null ? "" : Config.PHANTOM_LLM_ENDPOINT.trim();
+		if (isGemini() && (configured.isEmpty() || configured.contains("api.openai.com")))
+			return "https://generativelanguage.googleapis.com/v1beta/openai";
+		return configured;
+	}
+
+	static String model()
+	{
+		String configured = Config.PHANTOM_LLM_MODEL == null ? "" : Config.PHANTOM_LLM_MODEL.trim();
+		if (isGemini() && (configured.isEmpty() || "gpt-4o-mini".equals(configured)))
+			return "gemini-2.5-flash";
+		return configured.isEmpty() ? "gpt-4o-mini" : configured;
+	}
+
+	static boolean isGemini()
+	{
+		return Config.PHANTOM_LLM_PROVIDER != null && "gemini".equalsIgnoreCase(Config.PHANTOM_LLM_PROVIDER.trim());
+	}
+
 	static String apiKey()
 	{
+		if (isGemini())
+		{
+			String gemini = env("GEMINI_API_KEY");
+			if (!gemini.isEmpty())
+				return gemini;
+			String fileKey = localFileKey();
+			if (!fileKey.isEmpty())
+				return fileKey;
+			String shared = env("PHANTOM_LLM_API_KEY");
+			if (!shared.isEmpty())
+				return shared;
+			return "";
+		}
 		String configured = Config.PHANTOM_LLM_API_KEY == null ? "" : Config.PHANTOM_LLM_API_KEY.trim();
 		if (!configured.isEmpty())
 			return configured;
 		String envName = Config.PHANTOM_LLM_API_KEY_ENV == null || Config.PHANTOM_LLM_API_KEY_ENV.isEmpty() ? "PHANTOM_LLM_API_KEY" : Config.PHANTOM_LLM_API_KEY_ENV;
-		String env = System.getenv(envName);
-		return env == null ? "" : env.trim();
+		return env(envName);
+	}
+
+	private static String env(String name)
+	{
+		String value = System.getenv(name);
+		return value == null ? "" : value.trim();
+	}
+
+	private static String localFileKey()
+	{
+		String[] paths = new String[] { "config/phantom/gemini.local.ini", "dist/gameserver/config/phantom/gemini.local.ini" };
+		for (int i = 0; i < paths.length; i++)
+		{
+			File file = new File(paths[i]);
+			if (!file.isFile())
+				continue;
+			FileInputStream in = null;
+			try
+			{
+				in = new FileInputStream(file);
+				byte[] data = new byte[(int) Math.min(file.length(), 4096)];
+				int read = in.read(data);
+				if (read <= 0)
+					continue;
+				String text = new String(data, 0, read, StandardCharsets.UTF_8);
+				int idx = text.indexOf("GeminiApiKey=");
+				if (idx < 0)
+					continue;
+				String value = text.substring(idx + "GeminiApiKey=".length());
+				int end = value.indexOf('\n');
+				if (end >= 0)
+					value = value.substring(0, end);
+				value = value.trim();
+				if (!value.isEmpty() && !value.startsWith("#"))
+					return value;
+			}
+			catch (Exception ignored)
+			{
+				// A bad local file must not break chat.
+			}
+			finally
+			{
+				if (in != null)
+				{
+					try
+					{
+						in.close();
+					}
+					catch (Exception ignored)
+					{
+					}
+				}
+			}
+		}
+		return "";
 	}
 
 	public interface ReplyConsumer

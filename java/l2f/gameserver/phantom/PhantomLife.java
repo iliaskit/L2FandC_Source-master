@@ -40,6 +40,24 @@ public final class PhantomLife
 		if (PhantomSiege.isFighting(player))
 			return Goal.SIEGE;
 
+		if (mind.llmPlan != null && !mind.llmPlan.isEmpty())
+		{
+			if ("farm".equals(mind.llmPlan))
+				return Goal.FARM;
+			if ("clan".equals(mind.llmPlan))
+				return Goal.CLAN;
+			if ("war".equals(mind.llmPlan))
+				return Goal.WAR;
+			if ("siege".equals(mind.llmPlan))
+				return Goal.SIEGE;
+			if ("olympiad".equals(mind.llmPlan))
+				return Goal.OLYMPIAD;
+			if ("trade".equals(mind.llmPlan))
+				return Goal.GEAR;
+			if ("gear".equals(mind.llmPlan))
+				return Goal.GEAR;
+		}
+
 		int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
 		int shift = Math.floorMod(mind.objectId, 3);
 		hour = (hour + shift) % 24;

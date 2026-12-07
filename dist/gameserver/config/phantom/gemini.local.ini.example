@@ -1,0 +1,4 @@
+# Copy this file to gemini.local.ini in the same folder and put the key there.
+# gemini.local.ini is git-ignored. Do not commit a real key.
+# You can leave this empty and use the GEMINI_API_KEY environment variable instead.
+GeminiApiKey=

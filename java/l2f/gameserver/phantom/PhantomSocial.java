@@ -166,6 +166,8 @@ public final class PhantomSocial
 		public long lastEvent;
 		public long lastProgress;
 		public String goal = "farm";
+		public String llmPlan = "";
+		public long lastPlanAsk;
 		public long storeUntil;
 		public int noTargetStreak;
 
@@ -192,6 +194,11 @@ public final class PhantomSocial
 					return;
 				}
 
+				if (PhantomLlmClient.isActive() && System.currentTimeMillis() - lastPlanAsk > 180000L)
+				{
+					lastPlanAsk = System.currentTimeMillis();
+					PhantomLlmClient.requestPlan(this, "level " + player.getLevel() + " class " + player.getClassId().getName());
+				}
 				PhantomLife.Goal goalNow = PhantomLife.choose(player, this);
 				if (PhantomLife.inCompetitive(player))
 				{

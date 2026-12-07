@@ -67,6 +67,7 @@ public final class PhantomHunt
 			PhantomLife.focus(actor, ai);
 			return false;
 		}
+		PhantomClassRole.act(actor, ai);
 		PhantomWar.onAttacked(actor, mind);
 
 		if (Config.PHANTOM_AI_FLEE_HP > 0 && actor.isInCombat())
@@ -213,6 +214,12 @@ public final class PhantomHunt
 
 	private static Location pickSpot(Player player)
 	{
+		if (Config.PHANTOM_AI_RETAIL_ROUTE)
+		{
+			RetailRoute.Zone zone = RetailRoute.forLevel(player.getLevel(), player.getObjectId());
+			if (zone != null)
+				return zone.location;
+		}
 		int level = player.getLevel();
 		Location best = null;
 		int bestGap = Integer.MAX_VALUE;
